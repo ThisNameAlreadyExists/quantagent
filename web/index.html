@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智盈·QuantAgent 控制台</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="logo">智盈<span>·</span>QuantAgent</div>
+  <div class="pills" id="status-pills"></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="overview" class="active">总览 / 交易</button>
+  <button data-tab="strategy">策略工厂</button>
+  <button data-tab="policy">政策解析</button>
+  <button data-tab="recommend">趋势推荐</button>
+  <button data-tab="ipo">自动打新</button>
+  <button data-tab="alerts">告警</button>
+  <button data-tab="settings">系统配置</button>
+</nav>
+
+<main>
+  <!-- ============ 总览 / 交易 ============ -->
+  <section id="tab-overview" class="tab active">
+    <div class="cards">
+      <div class="card"><h3>实时引擎 (Go)</h3><div id="card-engine" class="mono">加载中…</div></div>
+      <div class="card"><h3>券商网关</h3><div id="card-gateway" class="mono">加载中…</div></div>
+      <div class="card"><h3>系统配置</h3><div id="card-config" class="mono">加载中…</div></div>
+    </div>
+
+    <div class="panel">
+      <h3>模拟下单（信号 → 风控闸 → 网关成交）</h3>
+      <form id="signal-form" class="row">
+        <input name="instrument" value="600584.SH" placeholder="代码" required>
+        <select name="side"><option value="BUY">BUY</option><option value="SELL">SELL</option></select>
+        <input name="quantity" type="number" value="8000" min="100" step="100" placeholder="数量">
+        <input name="price" type="number" value="10" step="0.01" placeholder="限价">
+        <button type="submit">提交信号</button>
+      </form>
+      <div id="signal-result" class="mono"></div>
+    </div>
+
+    <div class="panel">
+      <h3>喂价（触发撮合 / 移动止盈）</h3>
+      <form id="tick-form" class="row">
+        <input name="instrument" value="600584.SH" placeholder="代码" required>
+        <input name="price" type="number" value="10.5" step="0.01" placeholder="价格">
+        <input name="atr" type="number" value="0.2" step="0.01" placeholder="ATR">
+        <button type="submit">喂价</button>
+      </form>
+      <div id="tick-result" class="mono"></div>
+    </div>
+
+    <div class="panel">
+      <h3>订单簿 <button id="btn-refresh-orders" class="mini">刷新</button></h3>
+      <table id="orders-table">
+        <thead><tr><th>订单</th><th>策略</th><th>方向</th><th>数量</th><th>限价</th><th>状态</th><th>已成交</th><th>均价</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 策略工厂 ============ -->
+  <section id="tab-strategy" class="tab">
+    <div class="panel">
+      <h3>大佬策略解析（语录 → 规则 → 代码 → 沙箱回测 → 门禁）</h3>
+      <textarea id="guru-text" rows="3">只做放量突破60日线的票，突破当天换手率大于5%，第二天不涨我就走，亏损超过3个点无条件止损，赚钱的票跌破5日线才卖</textarea>
+      <div class="row">
+        <input id="guru-name" placeholder="策略名（可选）">
+        <button id="btn-guru">解析并回测</button>
+      </div>
+      <div id="guru-result"></div>
+    </div>
+
+    <div class="panel">
+      <h3>自然语言策略查询</h3>
+      <div class="row">
+        <input id="nl-query" value="最近三个月夏普比率最高的策略" style="flex:1">
+        <button id="btn-top">查询</button>
+      </div>
+      <div id="top-result"></div>
+      <canvas id="top-chart" height="180"></canvas>
+    </div>
+
+    <div class="panel"><h3>策略列表</h3><div id="strategy-list"></div></div>
+  </section>
+
+  <!-- ============ 政策解析 ============ -->
+  <section id="tab-policy" class="tab">
+    <div class="panel">
+      <h3>政策情绪解析（规则基线 × LLM 双通道）</h3>
+      <textarea id="policy-text" rows="3">工信部等三部门发文支持集成电路产业发展，加大半导体设备研发投入，补贴先进制程项目</textarea>
+      <div class="row">
+        <input id="policy-source" value="财联社" placeholder="来源">
+        <button id="btn-policy">解析</button>
+      </div>
+      <div id="policy-result"></div>
+    </div>
+    <div class="panel"><h3>政策库</h3><div id="policy-list"></div></div>
+  </section>
+
+  <!-- ============ 趋势推荐 ============ -->
+  <section id="tab-recommend" class="tab">
+    <div class="panel">
+      <h3>趋势推荐 Top 金股池（政策 0.4 + 资金 0.35 + 技术 0.25 + 思维链）</h3>
+      <textarea id="rec-policies" rows="3">工信部支持集成电路产业发展，加大半导体设备研发投入|财联社
+推动新能源汽车下乡，鼓励充电桩基础设施建设|发改委</textarea>
+      <div class="row">
+        <label>Top <input id="rec-topk" type="number" value="5" min="1" max="10"></label>
+        <button id="btn-recommend">生成金股池</button>
+      </div>
+      <div id="recommend-list" class="cards"></div>
+    </div>
+  </section>
+
+  <!-- ============ 自动打新 ============ -->
+  <section id="tab-ipo" class="tab">
+    <div class="panel">
+      <h3>新股列表（录入真实新股信息）</h3>
+      <table id="issues-table">
+        <thead><tr><th>代码</th><th>名称</th><th>市场</th><th>发行价</th><th>顶格上限</th><th>申购日T</th><th>缴款日T+2</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="row">
+        <button id="btn-issue-add" class="mini">+ 添加新股</button>
+        <button id="btn-issue-sample" class="mini">载入示例行（仅演示，生产请录入真实数据）</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>市值与顶格额度（T-2 前 20 日均市值）</h3>
+      <div class="row">
+        <label>沪市日均市值 <input id="ipo-mv-sh" type="number" value="850000"></label>
+        <label>深市日均市值 <input id="ipo-mv-sz" type="number" value="620000"></label>
+        <button id="btn-ipo-quota">计算顶格额度</button>
+      </div>
+      <div id="ipo-quota"></div>
+    </div>
+    <div class="panel">
+      <h3>申购与缴款</h3>
+      <div class="row">
+        <button id="btn-ipo-subscribe">09:30 提交顶格申购</button>
+        <button id="btn-ipo-payment">T+2 缴款检查</button>
+      </div>
+      <div id="ipo-result"></div>
+    </div>
+    <div class="panel"><h3>申购记录</h3><div id="ipo-list"></div></div>
+  </section>
+
+  <!-- ============ 告警 ============ -->
+  <section id="tab-alerts" class="tab">
+    <div class="panel">
+      <h3>告警测试（企微/飞书 webhook + 控制台输出）</h3>
+      <div class="row">
+        <input id="alert-title" value="股价异动预警">
+        <button id="btn-alert">发送测试卡片</button>
+      </div>
+      <div id="alert-result" class="mono"></div>
+    </div>
+  </section>
+
+  <!-- ============ 系统配置 ============ -->
+  <section id="tab-settings" class="tab">
+    <div class="cards">
+      <div class="card"><h3>LLM 服务</h3><div id="cfg-llm-card" class="mono">加载中…</div></div>
+      <div class="card"><h3>券商通道</h3><div id="cfg-broker-card" class="mono">加载中…</div></div>
+      <div class="card"><h3>数据源</h3><div id="cfg-ds-card" class="mono">加载中…</div></div>
+    </div>
+
+    <div class="panel">
+      <h3>LLM 服务（OpenAI 兼容：DeepSeek / 通义 / 智谱 / vLLM / Ollama）</h3>
+      <div class="row"><label style="flex:1">Base URL <input id="set-llm-url" placeholder="https://api.deepseek.com/v1" style="width:100%"></label></div>
+      <div class="row">
+        <label style="flex:1">模型 <input id="set-llm-model" placeholder="deepseek-chat" style="width:100%"></label>
+        <label style="flex:1">API Key <input id="set-llm-key" type="password" placeholder="留空则保持现有密钥" style="width:100%"></label>
+      </div>
+      <div class="row">
+        <button id="btn-llm-save">保存并启用</button>
+        <button id="btn-llm-test" class="mini">连通测试</button>
+        <span id="llm-status" class="mono"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>券商通道（sim / qmt / ptrade / xtp）</h3>
+      <div class="row"><label>Provider <select id="set-broker-provider"></select></label></div>
+      <div id="broker-params"></div>
+      <div class="row">
+        <button id="btn-broker-save">保存并重载网关</button>
+        <span id="broker-status" class="mono"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>数据源（tushare / akshare / wind / ifind / qmt）</h3>
+      <div class="row"><label>Provider <select id="set-ds-provider"></select></label></div>
+      <div id="ds-params"></div>
+      <div class="row">
+        <button id="btn-ds-save">保存并生效</button>
+        <button id="btn-ds-preview" class="mini">数据预览（真实K线）</button>
+        <span id="ds-status" class="mono"></span>
+      </div>
+      <div class="row">
+        <label>预览标的 <input id="ds-preview-inst" value="600519.SH"></label>
+        <label>天数 <input id="ds-preview-days" type="number" value="60"></label>
+      </div>
+      <canvas id="ds-chart" height="160"></canvas>
+      <div id="ds-preview-info" class="mono"></div>
+    </div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

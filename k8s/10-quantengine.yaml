@@ -1,0 +1,63 @@
+# 实时数据面: Go 交易引擎 (主备部署)
+#
+# 主备机制: 生产在双副本间通过 Redis/etcd 租约选主 (TTL 5s);
+# 备实例热同步订单状态机, 切主后强制订单对账再恢复下单 (见架构文档 §1.3)。
+# 此处以 2 副本 + 探针演示滚动发布; 租约选主由平台侧接入。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quantengine
+  namespace: quantagent
+  labels:
+    app: quantengine
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: quantengine
+  template:
+    metadata:
+      labels:
+        app: quantengine
+    spec:
+      containers:
+        - name: quantengine
+          image: quantagent/quantengine:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: START_CASH
+              valueFrom:
+                configMapKeyRef:
+                  name: quantagent-config
+                  key: START_CASH
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quantengine
+  namespace: quantagent
+spec:
+  selector:
+    app: quantengine
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

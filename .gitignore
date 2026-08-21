@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 本地工具链 / 构建缓存
+.tools/
+.docker-config/
+
+# 数据（保留政策评测样本 JSON，排除数据库文件）
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.db-journal
+
+# macOS
+.DS_Store
+
+# 日志
+*.log

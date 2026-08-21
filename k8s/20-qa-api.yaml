@@ -1,0 +1,103 @@
+# 管控面: Python FastAPI
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qa-api
+  namespace: quantagent
+  labels:
+    app: qa-api
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: qa-api
+  template:
+    metadata:
+      labels:
+        app: qa-api
+    spec:
+      containers:
+        - name: api
+          image: quantagent/api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: QUANTAGENT_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: quantagent-config
+                  key: QUANTAGENT_DB
+            - name: ALERT_WEBHOOK_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: quantagent-config
+                  key: ALERT_WEBHOOK_URL
+            - name: LLM_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: quantagent-config
+                  key: LLM_BASE_URL
+            - name: LLM_MODEL
+              valueFrom:
+                configMapKeyRef:
+                  name: quantagent-config
+                  key: LLM_MODEL
+            - name: LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llm-secret
+                  key: LLM_API_KEY
+                  optional: true
+          volumeMounts:
+            - name: qa-data
+              mountPath: /data
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+      volumes:
+        - name: qa-data
+          persistentVolumeClaim:
+            claimName: qa-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qa-api
+  namespace: quantagent
+spec:
+  selector:
+    app: qa-api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: qa-api-hpa
+  namespace: quantagent
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: qa-api
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

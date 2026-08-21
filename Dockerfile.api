@@ -1,0 +1,13 @@
+# 管控面: Python FastAPI (api + gateway + Web 控制台 共用镜像)
+FROM python:3.12-slim
+WORKDIR /app
+COPY python ./python
+COPY config ./config
+COPY web ./web
+COPY data ./data
+RUN pip install --no-cache-dir -r /app/python/requirements.txt
+ENV QUANTAGENT_DB=/data/quantagent.db
+ENV QUANTAGENT_SECRETS_DIR=/data/secrets
+VOLUME /data
+EXPOSE 8000 9000
+CMD ["uvicorn", "--app-dir", "/app/python", "api:app", "--host", "0.0.0.0", "--port", "8000"]

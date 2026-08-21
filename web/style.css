@@ -1,0 +1,92 @@
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --card: #1c2333;
+  --border: #2d333b;
+  --text: #e6edf3;
+  --dim: #8b949e;
+  --accent: #2f81f7;
+  --green: #3fb950;
+  --red: #f85149;
+  --yellow: #d29922;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.logo { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+.logo span { color: var(--accent); }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill {
+  padding: 3px 10px; border-radius: 12px; font-size: 12px;
+  border: 1px solid var(--border); color: var(--dim);
+}
+.pill.ok { color: var(--green); border-color: var(--green); }
+.pill.bad { color: var(--red); border-color: var(--red); }
+
+.tabs {
+  display: flex; gap: 4px; padding: 10px 20px 0;
+  border-bottom: 1px solid var(--border); background: var(--panel);
+}
+.tabs button {
+  background: none; border: 1px solid transparent; color: var(--dim);
+  padding: 8px 16px; cursor: pointer; font-size: 14px;
+  border-radius: 8px 8px 0 0;
+}
+.tabs button:hover { color: var(--text); }
+.tabs button.active { color: var(--accent); border-color: var(--border); border-bottom-color: var(--panel); }
+
+main { padding: 16px 20px; max-width: 1200px; margin: 0 auto; }
+.tab { display: none; }
+.tab.active { display: block; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.card, .panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px; margin-bottom: 16px;
+}
+.card h3, .panel h3 { font-size: 14px; color: var(--dim); margin-bottom: 10px; font-weight: 600; }
+.mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-all; }
+
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+input, select, textarea, button {
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 7px 10px; font-size: 13px;
+}
+textarea { width: 100%; resize: vertical; }
+input:focus, textarea:focus { outline: 1px solid var(--accent); }
+button {
+  background: var(--accent); color: #fff; cursor: pointer; font-weight: 600;
+  border-color: transparent; white-space: nowrap;
+}
+button:hover { filter: brightness(1.1); }
+button.mini { padding: 3px 10px; font-size: 12px; background: var(--card); color: var(--accent); border: 1px solid var(--accent); }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+th { color: var(--dim); font-weight: 500; }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+.badge.ok { background: rgba(63,185,80,.15); color: var(--green); }
+.badge.bad { background: rgba(248,81,73,.15); color: var(--red); }
+.badge.warn { background: rgba(210,153,34,.15); color: var(--yellow); }
+
+.guru-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin: 10px 0; background: var(--bg); }
+.guru-card .head { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+pre.code {
+  background: #010409; border: 1px solid var(--border); border-radius: 6px;
+  padding: 10px; font-size: 11.5px; overflow: auto; max-height: 240px;
+  font-family: "SF Mono", Menlo, Consolas, monospace; color: #a5d6ff;
+}
+.rec-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--bg); }
+.rec-card h4 { color: var(--accent); margin-bottom: 6px; }
+.cot { font-size: 12px; color: var(--dim); line-height: 1.7; white-space: pre-wrap; }
+canvas { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; }
+.empty { color: var(--dim); padding: 12px 0; }

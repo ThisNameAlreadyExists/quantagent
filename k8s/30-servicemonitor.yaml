@@ -1,0 +1,14 @@
+# Prometheus 抓取配置 (需要 prometheus-operator / ServiceMonitor CRD)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: quantengine
+  namespace: quantagent
+spec:
+  selector:
+    matchLabels:
+      app: quantengine
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 10s

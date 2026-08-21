@@ -1,0 +1,6 @@
+# 智盈·QuantAgent 管控面依赖（Dockerfile.api 与本地 venv 共用）
+fastapi
+uvicorn[standard]
+httpx
+# 凭据密文库 AES-256-GCM（生产迁移清单①，brokers 导入链必需）
+cryptography

@@ -1,0 +1,36 @@
+{
+  "broker": {
+    "provider": "sim",
+    "comment": "券商通道: sim(模拟) | qmt(迅投QMT/xtquant) | ptrade(恒生PTrade) | xtp(中泰XTP/华鑫奇点) | http(自定义网关)",
+    "qmt": { "path": "/opt/QMT", "session_id": 0, "account_id": "" },
+    "ptrade": { "host": "127.0.0.1", "port": 8899, "username": "", "password_env": "PTRADE_PASSWORD" },
+    "xtp": { "api_env": "XTP_API_KEY", "ip": "127.0.0.1", "port": 6001 },
+    "http": { "gateway_url": "http://127.0.0.1:9000" }
+  },
+  "datasource": {
+    "provider": "sim",
+    "comment": "数据源: sim(模拟) | tushare | akshare | qmt(xtquant行情) | wind | ifind",
+    "tushare": { "token_env": "TUSHARE_TOKEN", "base_url": "https://api.tushare.pro" },
+    "qmt": { "path": "/opt/QMT" },
+    "wind": { "api_env": "WIND_KEY" },
+    "ifind": { "api_env": "IFIND_KEY" }
+  },
+  "newsfeeds": {
+    "comment": "政策新闻源(免费 RSS) + 付费 API 预留",
+    "rss": [
+      { "name": "证监会", "url": "http://www.csrc.gov.cn/csrc/c100028/common_list.shtml" },
+      { "name": "中国政府网", "url": "https://www.gov.cn/pushinfo/v150203/index.xml" },
+      { "name": "上证报", "url": "https://www.cnstock.com/" }
+    ],
+    "cailianshe": { "api_env": "CLS_API_KEY", "base_url": "https://www.cls.cn/api" }
+  },
+  "llm": {
+    "comment": "OpenAI 兼容; 环境变量 LLM_BASE_URL / LLM_API_KEY / LLM_MODEL 优先",
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "timeout": 20
+  },
+  "alerts": {
+    "webhook_url_env": "ALERT_WEBHOOK_URL"
+  }
+}
